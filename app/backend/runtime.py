@@ -5,8 +5,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SYS_PACKAGE = ROOT / "sys"
-if str(SYS_PACKAGE) not in sys.path:
-    sys.path.insert(0, str(SYS_PACKAGE))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-from irm import config  # noqa: E402
+from core.sys import config  # noqa: E402

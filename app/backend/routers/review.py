@@ -34,7 +34,7 @@ def review_decision(request: DecisionRequest):
     reviewer = request.reviewer.strip()
     if not reviewer:
         raise HTTPException(status_code=422, detail="Enter a reviewer name to record this decision.")
-    from irm.change_detection import decide
+    from core.sys.change_detection import decide
 
     with closing(connect()) as con:
         count = decide(con, request.change_ids, request.approve, reviewer)
@@ -44,7 +44,7 @@ def review_decision(request: DecisionRequest):
 @router.get("/audit")
 def audit(limit: int = Query(default=50, ge=1, le=100)):
     require_database()
-    from irm.change_detection import audit as get_audit
+    from core.sys.change_detection import audit as get_audit
 
     with closing(connect()) as con:
         rows = get_audit(con, limit=limit)

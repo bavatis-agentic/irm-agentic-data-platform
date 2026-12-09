@@ -1,7 +1,7 @@
 """Ingestion: collect PDF resumes from local storage and prepare them for OCR.
 
 PyMuPDF only *prepares* the input (page rendering, text-layer probe). The OCR
-itself is done by a provider behind `irm.ocr.base.OCRProvider`.
+itself is done by a provider behind the OCRProvider interface.
 """
 from __future__ import annotations
 

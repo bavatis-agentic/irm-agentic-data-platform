@@ -39,8 +39,8 @@ BASELINE_DIR = DOCS / "baseline"           # manual-baseline protocol, HR timesh
 FIGURES = DOCS / "figures"                 # EDA and result charts
 
 PROFILE_CSV = RAW / "employee_profile_dataset.csv"
-MANIFEST_CSV = RAW / "resume_manifest.csv"
-RESUME_DIR = RAW / "resumes"
+MANIFEST_CSV = RAW / "_resume_manifest.csv"
+RESUME_DIR = RAW / "employee_resume"
 SCAN_DIR = INTERIM / "resumes_scan"
 CACHE_DIR = INTERIM / "llm_cache"
 EXTRACTION_DIR = INTERIM / "extractions"

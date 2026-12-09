@@ -1,6 +1,6 @@
-from irm.ground_truth import load_profile
-from irm.matching import RecordMatcher
-from irm.schema import ResumeExtraction
+from core.sys.ground_truth import load_profile
+from core.sys.matching import RecordMatcher
+from core.sys.schema import ResumeExtraction
 
 M = RecordMatcher(load_profile())
 

@@ -38,7 +38,7 @@ def require_database() -> None:
 
 
 def connect() -> sqlite3.Connection:
-    from irm.change_detection import connect as connect_database
+    from core.sys.change_detection import connect as connect_database
 
     return connect_database(DATA_DB)
 

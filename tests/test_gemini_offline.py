@@ -2,11 +2,11 @@
 import json
 from types import SimpleNamespace
 
-from irm import config
-from irm.ingestion import load, text_layer
-from irm.llm.cache import JsonCache
-from irm.ocr.gemini import GeminiOCR
-from irm.ocr.textlayer import parse_text
+from core.sys import config
+from core.sys.ingestion import load, text_layer
+from core.sys.llm.cache import JsonCache
+from core.sys.ocr.gemini import GeminiOCR
+from core.sys.ocr.textlayer import parse_text
 
 F = config.RESUME_DIR / "10001-Sample_Candidate.pdf"
 
@@ -47,7 +47,7 @@ def test_gemini_schema_violation_is_reported(tmp_path):
 
 
 def test_error_policy():
-    from irm.llm.gemini_client import classify
+    from core.sys.llm.gemini_client import classify
     daily = Exception("429 RESOURCE_EXHAUSTED ... 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier'")
     minute = Exception("429 RESOURCE_EXHAUSTED ... Please retry in 12.5s.")
     assert classify(daily)[0] == "abort"
@@ -57,15 +57,15 @@ def test_error_policy():
 
 
 def test_client_pins_v1beta(monkeypatch):
-    from irm import config
-    from irm.llm import gemini_client
+    from core.sys import config
+    from core.sys.llm import gemini_client
     monkeypatch.setattr(config, "GEMINI_API_KEY", "test-key")
     c = gemini_client.make_client()
     assert c._api_client._http_options.api_version == "v1beta"
 
 
 def test_daily_quota_aborts_batch_without_scoring_unrun_docs(tmp_path, monkeypatch):
-    from irm import extraction_runner
+    from core.sys import extraction_runner
     calls = {"n": 0}
 
     class Boom:
