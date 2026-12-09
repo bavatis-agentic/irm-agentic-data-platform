@@ -7,15 +7,15 @@ import sqlite3
 
 import pytest
 
-from irm import config
-from irm.change_detection import connect, current_record, decide, detect, pending, propose
-from irm.ground_truth import changed_skills, load_manifest
-from irm.guardrails import check_input, check_output, redact
-from irm.ingestion import text_layer
-from irm.ocr.textlayer import parse_text
-from irm.pipeline import temp_db
-from irm.schema import SkillYears
-from irm.sql_tool import SQLTool, route
+from core.sys import config
+from core.sys.change_detection import connect, current_record, decide, detect, pending, propose
+from core.sys.ground_truth import changed_skills, load_manifest
+from core.sys.guardrails import check_input, check_output, redact
+from core.sys.ingestion import text_layer
+from core.sys.ocr.textlayer import parse_text
+from core.sys.pipeline import temp_db
+from core.sys.schema import SkillYears
+from core.sys.sql_tool import SQLTool, route
 
 F = config.RESUME_DIR / "10001-Sample_Candidate.pdf"
 
@@ -37,14 +37,14 @@ def test_detect_matches_manifest_and_ignores_untracked_skills(db):
 
 
 def test_certificate_name_variants_are_not_changes(db):
-    from irm.change_detection import cert_key
+    from core.sys.change_detection import cert_key
     assert cert_key("PMP - Project Management Professional") == cert_key("Project Management Professional") \
         == cert_key("PMP: Project Management Professional")
     assert cert_key("AWS Certified Solutions Architect") != cert_key("Project Management Professional")
 
 
 def test_scanned_source_flags_non_skill_changes(db):
-    from irm.schema import Certificate
+    from core.sys.schema import Certificate
     x = parse_text(text_layer(F))
     x.certificates = [Certificate(name="Brand New Certificate", year=2026)]
     cs = detect(x, 10001, connect(db), grounded_source=False)
@@ -120,9 +120,9 @@ def test_output_guard_redacts_and_flags():
 
 def test_v2_assistant_with_fake_llm_and_reranker(db):
     from llama_index.core.llms import MockLLM
-    from irm.rag.assistant import AssistantConfig, IRMAssistant
-    from irm.retrieval.embeddings import get_embedder
-    from irm.retrieval.index import BM25Index, HybridRetriever, open_chroma
+    from core.sys.rag.assistant import AssistantConfig, IRMAssistant
+    from core.sys.retrieval.embeddings import get_embedder
+    from core.sys.retrieval.index import BM25Index, HybridRetriever, open_chroma
 
     class FakeReranker:            # keeps the fused order; avoids a model download in CI
         def scores(self, q, texts):

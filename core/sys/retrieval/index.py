@@ -17,6 +17,13 @@ from .embeddings import Embedder
 TOKEN = re.compile(r"[a-z0-9#+]+(?:\.[a-z0-9]+)*")
 
 
+class _LegacyPackageUnpickler(pickle.Unpickler):
+    def find_class(self, module: str, name: str):
+        if module == "irm" or module.startswith("irm."):
+            module = f"core.sys{module[3:]}"
+        return super().find_class(module, name)
+
+
 def tokenize(text: str) -> list[str]:
     return TOKEN.findall(text.lower())
 
@@ -65,7 +72,7 @@ class BM25Index:
     @staticmethod
     def load(path=config.INDEX_DIR / "bm25.pkl") -> "BM25Index":
         with open(path, "rb") as f:
-            return pickle.load(f)
+            return _LegacyPackageUnpickler(f).load()
 
 
 def rrf(rankings: list[list[str]], k: int = 60) -> list[tuple[str, float]]:

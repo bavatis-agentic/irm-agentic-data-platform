@@ -16,16 +16,16 @@ def nb(cells, path):
     nbf.write(n, path)
 
 
-SETUP = ("import sys, json\nfrom pathlib import Path\nsys.path.insert(0, str(Path.cwd().parent / 'src'))\n"
-         "import pandas as pd\nfrom irm import config")
+SETUP = ("import sys, json\nfrom pathlib import Path\nsys.path.insert(0, str(Path.cwd().parent))\n"
+         "import pandas as pd\nfrom core.sys import config")
 
 ONLY = sys.argv[1:]
 
 if not ONLY or "01" in ONLY:
     nb([("md", "# Week 1 – Extraction harness walkthrough\nSupporting notebook: schema mapping, rules reference run and "
-               "error taxonomy. Production logic lives in `src/irm/`. Run `python run.py week1` first."),
+               "error taxonomy. Production logic lives in `core/sys/`. Run `python run.py week1` first."),
         ("code", SETUP),
-        ("code", "from irm.schema import FIELD_MAP\npd.DataFrame(FIELD_MAP, columns=['eval_field','source','column','comparison','notes'])"),
+        ("code", "from core.sys.schema import FIELD_MAP\npd.DataFrame(FIELD_MAP, columns=['eval_field','source','column','comparison','notes'])"),
         ("code", "s1 = json.loads((config.EXTRACTION_DIR/'w1_textlayer_v1_all_digital'/'_summary.json').read_text())\n"
                  "s2 = json.loads((config.EXTRACTION_DIR/'w1_textlayer_v2_all_digital'/'_summary.json').read_text())\n"
                  "pd.DataFrame({'v1': {g: m['f1'] for g, m in s1['by_group'].items()}, 'v2': {g: m['f1'] for g, m in s2['by_group'].items()}})"),
@@ -49,14 +49,14 @@ if not ONLY or "02" in ONLY:
 
 if not ONLY or "03" in ONLY:
     nb([("md", "# Final – End-to-end pipeline, RAG assistant and final evaluation\n"
-               "Supporting notebook (production logic is in `src/irm/`). Offline: it reads the saved results in "
+               "Supporting notebook (production logic is in `core/sys/`). Offline: it reads the saved results in "
                "`docs/evaluation/` and runs the pipeline on one resume with the text-layer reference. "
                "Run `python run.py week34` first."),
         ("code", SETUP),
         ("md", "## 1 · Annual update on one resume: extract → match → detect changes → HR decision\n"
                "A temporary copy of the system of record is used, so the pilot database is not touched."),
-        ("code", "from irm.ocr import get_provider\nfrom irm.pipeline import process_files, temp_db\n"
-                 "from irm.change_detection import connect, pending, decide, current_record\n"
+        ("code", "from core.sys.ocr import get_provider\nfrom core.sys.pipeline import process_files, temp_db\n"
+                 "from core.sys.change_detection import connect, pending, decide, current_record\n"
                  "db = temp_db()\nres, _ = process_files([config.RESUME_DIR/'10001-Sample_Candidate.pdf'], get_provider('textlayer'), db)\n"
                  "con = connect(db)\npd.DataFrame(pending(con))[['change_id','code','field','old_value','new_value','needs_review']]"),
         ("code", "ids = [r['change_id'] for r in pending(con)]\ndecide(con, ids, True, reviewer='notebook-demo')\n"
@@ -87,7 +87,7 @@ if not ONLY or "03" in ONLY:
         ("code", "pd.DataFrame({p.stem.replace('_summary',''): json.loads(p.read_text()) for p in "
                  "sorted(config.EVAL_RESULTS.glob('ragas_*_summary.json'))}).T"),
         ("md", "## 7 · V2 assistant offline: route and reranked context for one question (no API key needed)"),
-        ("code", "from irm.rag.assistant import build, AssistantConfig\nasst = build('bge', AssistantConfig(k=6))\n"
+        ("code", "from core.sys.rag.assistant import build, AssistantConfig\nasst = build('bge', AssistantConfig(k=6))\n"
                  "nodes, route = asst.nodes('Who has built an online marketplace or web shop?')\n"
                  "print(route)\n[(n.node.node_id, round(n.score, 3)) for n in nodes]"),
         ], "notebooks/03_final_pipeline_rag_eval.ipynb")

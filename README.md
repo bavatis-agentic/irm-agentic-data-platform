@@ -6,7 +6,7 @@
 ![tests](https://img.shields.io/badge/tests-39%20passed-brightgreen)
 ![licence](https://img.shields.io/badge/code%20licence-MIT-green)
 
-> **Why:** every year HR re-reads every employee's resume and re-types the changes by hand. IRM reads the
+> **Why:** Every year HR re-reads every employee's resume and re-types the changes by hand. IRM reads the
 > resume, finds the employee, shows HR **only what changed** for one-click approval, and turns the
 > workforce into a **searchable, cited skills base** for internal staffing.
 
@@ -42,7 +42,7 @@ cp .env.example .env                 # Windows: copy .env.example .env
 # set GEMINI_API_KEY (OCR, answers, Gemma judge) and optionally ANTHROPIC_API_KEY (Claude judge)
 ```
 
-Keys are read only from the environment (`sys/irm/config.py`); nothing is hard-coded and `.env` is git-ignored.
+Keys are read only from the environment (`core/sys/config.py`); nothing is hard-coded and `.env` is git-ignored.
 Model IDs and optional price overrides (`PRICE_IN_*` / `PRICE_OUT_*`, USD per 1M tokens) are also set there.
 
 **OS notes.** Windows: activate with `.venv\Scripts\activate`. The first run that needs BGE embeddings or the
@@ -62,11 +62,11 @@ python run.py week2 && python run.py week1 && python run.py week34 && pytest -q
 | | Employee_profile | Employee_resume |
 |---|---|---|
 | **Source** | Synthetic tabular dataset generated with **CTGAN** (Google Colab) from the author's own dummy R&D employee data – all names and details are fictitious | 281 PDF resumes rendered from a random sample of Employee_profile (`scripts/generate_resumes.py`, ReportLab, seed 42) + 30 scan-style image-only variants (`run.py scans`) |
-| **In this repository** | `data/raw/employee_profile_dataset.csv` (999 records × 48 fields) | `data/raw/resumes/*.pdf`; `data/raw/resume_manifest.csv` = ground truth of 1,331 changed skill-year values |
+| **In this repository** | `data/raw/employee_profile_dataset.csv` (999 records × 48 fields) | `data/raw/employee_resume/*.pdf`; `data/raw/_resume_manifest.csv` = ground truth of 1,331 changed skill-year values |
 | **Link** | [data folder](data/raw/) | same |
 | **Licence** | Author's own work – permission granted for use in this upGrad capstone (not an open licence) | same |
 
-**Preprocessing** (`sys/irm/database.py`, log in `data/processed/cleaning_report.json`): phone kept as text with "+",
+**Preprocessing** (`core/sys/database.py`, log in `data/processed/cleaning_report.json`): phone kept as text with "+",
 whitespace normalisation, e-mail lower-cased, `YearOfIssue` as nullable integer (19 records without a certificate
 kept as NULL – no imputation), ordinal `TitleRank`, Code uniqueness asserted, multi-value fields exploded into child
 tables, and **sensitive (income, age, gender, family, attrition, contact) and restricted (performance) fields split
@@ -93,7 +93,7 @@ irm-agentic-data-platform/
 │   │       ├── database.py     # database readiness and shared access
 │   │       └── data_ingestion/ # resume processing services
 │   └── frontend/               # Vite/React staffing desk
-├── sys/irm/                    # production Python package (modular, documented)
+├── core/sys/                   # production Python package (modular, documented)
 │   ├── config.py               # paths, model pins, prices, guardrail field lists (reads .env; works without it)
 │   ├── schema.py · prompts.py  # Pydantic extraction schema (= Gemini response schema) · versioned prompts v1/v2
 │   ├── ingestion.py · ocr/     # PDF preparation · OCRProvider interface: Gemini, Claude (experiment), text-layer reference

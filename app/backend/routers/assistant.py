@@ -17,8 +17,8 @@ def ask(request: QuestionRequest):
             status_code=503,
             detail="Staffing search indexes are missing. Build them with `python run.py index --embedder lsa` before asking a question.",
         )
-    from irm.rag.assistant import AssistantConfig, build
-    from irm.guardrails import check_input
+    from core.sys.rag.assistant import AssistantConfig, build
+    from core.sys.guardrails import check_input
 
     guarded = check_input(request.question)
     if not guarded.allowed:

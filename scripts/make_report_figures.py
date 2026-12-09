@@ -13,8 +13,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-from irm import config  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from core.sys import config  # noqa: E402
 
 config.FIGURES.mkdir(parents=True, exist_ok=True)
 

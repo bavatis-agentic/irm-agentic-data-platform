@@ -6,13 +6,13 @@ import httpx2 as httpx
 import pandas as pd
 import pytest
 
-from irm import config
-from irm.evaluation import answer_eval
-from irm.ingestion import load, text_layer
-from irm.llm.cache import JsonCache
-from irm.llm.claude_client import ProviderUnavailable, is_fatal
-from irm.ocr.claude import ClaudeOCR
-from irm.ocr.textlayer import parse_text
+from core.sys import config
+from core.sys.evaluation import answer_eval
+from core.sys.ingestion import load, text_layer
+from core.sys.llm.cache import JsonCache
+from core.sys.llm.claude_client import ProviderUnavailable, is_fatal
+from core.sys.ocr.claude import ClaudeOCR
+from core.sys.ocr.textlayer import parse_text
 
 F = config.RESUME_DIR / "10001-Sample_Candidate.pdf"
 

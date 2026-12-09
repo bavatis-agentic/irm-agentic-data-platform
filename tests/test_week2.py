@@ -3,11 +3,11 @@ import sqlite3
 
 import pymupdf
 
-from irm import config, database, scans
-from irm.chunking import build_corpus
-from irm.evaluation import eval_set
-from irm.ground_truth import load_manifest, load_profile
-from irm.retrieval.index import rrf, tokenize
+from core.sys import config, database, scans
+from core.sys.chunking import build_corpus
+from core.sys.evaluation import eval_set
+from core.sys.ground_truth import load_manifest, load_profile
+from core.sys.retrieval.index import rrf, tokenize
 
 
 def test_sqlite_separates_sensitive_fields(tmp_path):

@@ -2,13 +2,13 @@
 import pytest
 from pydantic import ValidationError
 
-from irm import config
-from irm.evaluation.extraction_eval import compare, summarise
-from irm.ground_truth import expected_for, flatten, load_manifest, load_profile
-from irm.ingestion import load, text_layer
-from irm.ocr.textlayer import parse_text
-from irm.schema import ResumeExtraction, SkillYears
-from irm.validation import validate
+from core.sys import config
+from core.sys.evaluation.extraction_eval import compare, summarise
+from core.sys.ground_truth import expected_for, flatten, load_manifest, load_profile
+from core.sys.ingestion import load, text_layer
+from core.sys.ocr.textlayer import parse_text
+from core.sys.schema import ResumeExtraction, SkillYears
+from core.sys.validation import validate
 
 PROF, MAN = load_profile(), load_manifest()
 F_10001 = config.RESUME_DIR / "10001-Sample_Candidate.pdf"

@@ -4,7 +4,7 @@ from pathlib import Path
 
 def _record_matcher(con):
     import pandas as pd
-    from irm.matching import RecordMatcher
+    from core.sys.matching import RecordMatcher
 
     profile = pd.read_sql_query("SELECT code AS Code, fullname AS Fullname FROM employees", con)
     return RecordMatcher(profile)
@@ -13,8 +13,8 @@ def _record_matcher(con):
 def process_resume(stored_file: Path, provider: str, prompt: str) -> dict:
     from app.backend.services.database import connect
     from app.backend.runtime import config
-    from irm.ocr import get_provider
-    from irm.pipeline import process_file
+    from core.sys.ocr import get_provider
+    from core.sys.pipeline import process_file
 
     extractor = get_provider("textlayer", version="v2") if provider == "textlayer" else \
         get_provider("gemini", model=config.GEMINI_OCR_MODEL, prompt_version=prompt)

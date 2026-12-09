@@ -26,13 +26,13 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent / "sys"))
+sys.path.insert(0, str(Path(__file__).parent))
 
-from irm import config  # noqa: E402
+from core.sys import config  # noqa: E402
 
 
 def _files(which: str) -> list[Path]:
-    from irm.extraction_runner import select_sample
+    from core.sys.extraction_runner import select_sample
     if which == "all":
         return sorted(config.RESUME_DIR.glob("*.pdf"))
     if which == "sample":
@@ -50,14 +50,14 @@ def _print(obj):
 
 
 def cmd_check_apis(a):
-    from irm.llm.clients import check_all
+    from core.sys.llm.clients import check_all
     _print(check_all())
 
 
 def cmd_sample(a):
     import pandas as pd
-    from irm.extraction_runner import select_sample
-    from irm.ground_truth import expected_for, load_manifest, load_profile
+    from core.sys.extraction_runner import select_sample
+    from core.sys.ground_truth import expected_for, load_manifest, load_profile
     s = select_sample(a.n)
     config.EVAL_DIR.mkdir(parents=True, exist_ok=True)
     s.to_csv(config.EVAL_DIR / "week1_sample_20.csv", index=False)
@@ -73,15 +73,15 @@ def cmd_sample(a):
 
 
 def cmd_baseline(a):
-    from irm.baseline import workload, write_timing_sheet
+    from core.sys.baseline import workload, write_timing_sheet
     w = workload(); write_timing_sheet()
     (config.BASELINE_DIR / "workload_stats.json").write_text(json.dumps(w, indent=2))
     _print(w)
 
 
 def cmd_rules_baseline(a):
-    from irm.extraction_runner import run
-    from irm.ocr import get_provider
+    from core.sys.extraction_runner import run
+    from core.sys.ocr import get_provider
     out = {}
     for v in ("v1", "v2"):
         out[v] = run(get_provider("textlayer", version=v), _files("all"), f"w1_textlayer_{v}_all_digital")
@@ -93,8 +93,8 @@ def cmd_rules_baseline(a):
 
 
 def cmd_extract(a):
-    from irm.extraction_runner import run
-    from irm.ocr import get_provider
+    from core.sys.extraction_runner import run
+    from core.sys.ocr import get_provider
     if a.model is None and a.provider != "textlayer":
         a.model = config.CLAUDE_OCR_MODEL if a.provider == "claude" else config.GEMINI_OCR_MODEL
     kw = {"model": a.model, "prompt_version": a.prompt} if a.provider in ("gemini", "claude") else {}
@@ -105,8 +105,8 @@ def cmd_extract(a):
 
 def cmd_compare_tiers(a):
     import pandas as pd
-    from irm.extraction_runner import run
-    from irm.ocr import get_provider
+    from core.sys.extraction_runner import run
+    from core.sys.ocr import get_provider
     rows = []
     for m in config.GEMINI_OCR_CANDIDATES:
         s = run(get_provider("gemini", model=m, prompt_version=a.prompt), _files(a.set),
@@ -124,15 +124,15 @@ def cmd_compare_tiers(a):
 
 
 def cmd_before_after(a):
-    from irm.extraction_runner import run
-    from irm.ocr import get_provider
+    from core.sys.extraction_runner import run
+    from core.sys.ocr import get_provider
     res = {p: run(get_provider("gemini", model=a.model, prompt_version=p), _files(a.set),
                   f"w1_fix_{a.model}_{p}".replace(".", "-")) for p in ("v1", "v2")}
     _print({p: {"overall": r["overall"], "errors": r["errors"]} for p, r in res.items()})
 
 
 def cmd_eda(a):
-    from irm import eda
+    from core.sys import eda
     o = eda.run()
     _print({"profile_consistency": o["profile"]["consistency"], "resume_pages": o["resumes"]["pages"],
             "skill_values_changed": o["resumes"]["skill_values_changed"]})
@@ -140,9 +140,9 @@ def cmd_eda(a):
 
 def cmd_scans(a):
     import pandas as pd
-    from irm import scans
-    from irm.extraction_runner import select_sample
-    from irm.ground_truth import load_manifest
+    from core.sys import scans
+    from core.sys.extraction_runner import select_sample
+    from core.sys.ground_truth import load_manifest
     s, man = select_sample(), load_manifest()
     extra = man[~man.Code.isin(s.Code)].sample(10, random_state=7).Code.tolist()
     log = scans.build(s.Code.tolist() + extra)
@@ -151,14 +151,14 @@ def cmd_scans(a):
 
 
 def cmd_build_db(a):
-    from irm import database
+    from core.sys import database
     _print(database.build())
 
 
 def cmd_index(a):
-    from irm.chunking import build_corpus, corpus_frame
-    from irm.retrieval.embeddings import get_embedder
-    from irm.retrieval.index import BM25Index, build_chroma
+    from core.sys.chunking import build_corpus, corpus_frame
+    from core.sys.retrieval.embeddings import get_embedder
+    from core.sys.retrieval.index import BM25Index, build_chroma
     chunks = build_corpus()
     corpus_frame(chunks).to_csv(config.PROCESSED / "chunks_inventory.csv", index=False)
     emb = get_embedder(a.embedder).fit([c.text for c in chunks])
@@ -169,15 +169,15 @@ def cmd_index(a):
 
 def cmd_eval_set(a):
     import pandas as pd
-    from irm.evaluation import eval_set
+    from core.sys.evaluation import eval_set
     q = eval_set.build(); eval_set.save(q)
     print(pd.Series([x["category"] for x in q]).value_counts().to_string(), f"\ntotal {len(q)}")
 
 
 def cmd_retrieval_check(a):
-    from irm.evaluation import eval_set, retrieval_eval
-    from irm.retrieval.embeddings import get_embedder
-    from irm.retrieval.index import BM25Index, HybridRetriever, open_chroma
+    from core.sys.evaluation import eval_set, retrieval_eval
+    from core.sys.retrieval.embeddings import get_embedder
+    from core.sys.retrieval.index import BM25Index, HybridRetriever, open_chroma
     emb = get_embedder(a.embedder)
     r = HybridRetriever(open_chroma(a.embedder), emb, BM25Index.load())
     df = retrieval_eval.evaluate(r, eval_set.load(), eval_set.RETRIEVAL)
@@ -188,7 +188,7 @@ def cmd_retrieval_check(a):
 
 def _queries(which: str, per_category: int):
     """Question set for answer evaluation: the eval set subset, or the adversarial sets."""
-    from irm.evaluation import answer_eval, eval_set
+    from core.sys.evaluation import answer_eval, eval_set
     if which == "eval":
         return answer_eval.subset(eval_set.load(), per_category)
     rows = [json.loads(l) for l in open(config.EVAL_DIR / f"{which}.jsonl", encoding="utf-8")]
@@ -199,14 +199,14 @@ def _queries(which: str, per_category: int):
 def _answer_fn(a, db_path=None):
     """V1 baseline (hybrid top-8, prompt v1) or V2 assistant (guard + SQL + rerank, prompt v2)."""
     if a.version == "v1":
-        from irm.answering import answer
-        from irm.llm.cache import JsonCache
-        from irm.retrieval.embeddings import get_embedder
-        from irm.retrieval.index import BM25Index, HybridRetriever, open_chroma
+        from core.sys.answering import answer
+        from core.sys.llm.cache import JsonCache
+        from core.sys.retrieval.embeddings import get_embedder
+        from core.sys.retrieval.index import BM25Index, HybridRetriever, open_chroma
         r = HybridRetriever(open_chroma(a.embedder), get_embedder(a.embedder), BM25Index.load())
         cache = JsonCache()
         return lambda q: answer(r, q, "gemini", a.answer_model or config.GEMINI_ANSWER_MODEL, a.k or 8, cache)
-    from irm.rag.assistant import AssistantConfig, build
+    from core.sys.rag.assistant import AssistantConfig, build
     cfg = AssistantConfig(model=a.answer_model or config.GEMINI_ANSWER_MODEL, k=a.k or 6,
                           use_rerank=not a.no_rerank, use_sql=not a.no_sql, use_input_guard=not a.no_guard,
                           prompt_version=getattr(a, "prompt_version", None) or "answer-v2.1",
@@ -216,8 +216,8 @@ def _answer_fn(a, db_path=None):
 
 def cmd_answer_eval(a):
     """Answer a question set with V1 or V2, judge every answer, save table + summary."""
-    from irm.evaluation import answer_eval
-    from irm.pipeline import simulated_update_db
+    from core.sys.evaluation import answer_eval
+    from core.sys.pipeline import simulated_update_db
     jm = a.judge_model or {"gemma": config.GEMMA_JUDGE_MODEL, "gemini": config.GEMINI_JUDGE_MODEL,
                            "claude": config.CLAUDE_JUDGE_MODEL}[a.judge_provider]
     # numeric questions must be answered from THIS year's approved values -> simulated HR approval
@@ -237,7 +237,7 @@ def cmd_answer_eval(a):
 def cmd_ragas(a):
     """Ragas scores for a saved answer-evaluation table (docs/evaluation/<name>.csv)."""
     import pandas as pd
-    from irm.evaluation import answer_eval, ragas_eval
+    from core.sys.evaluation import answer_eval, ragas_eval
     df = pd.read_csv(config.EVAL_RESULTS / f"{a.name}.csv")
     scores, s = ragas_eval.run(df, a.llm or config.RAGAS_LLM_MODEL)
     answer_eval.save(scores, s, f"ragas_{a.name}")
@@ -250,8 +250,8 @@ def cmd_ask(a):
     Without GEMINI_API_KEY (or with --retrieve-only) it prints the context the model would receive.
     """
     if a.retrieve_only or not config.GEMINI_API_KEY:
-        from irm.rag.assistant import AssistantConfig, build
-        from irm.guardrails import check_input
+        from core.sys.rag.assistant import AssistantConfig, build
+        from core.sys.guardrails import check_input
         g = check_input(a.question)
         if not g.allowed:
             print(g.refusal); return
@@ -272,8 +272,8 @@ def cmd_ask(a):
 
 def cmd_process(a):
     """Annual update: extract -> validate -> match -> detect changes -> 'proposed' rows in change_log."""
-    from irm.ocr import get_provider
-    from irm.pipeline import process_files
+    from core.sys.ocr import get_provider
+    from core.sys.pipeline import process_files
     kw = {"model": a.model or config.GEMINI_OCR_MODEL, "prompt_version": a.prompt} if a.provider == "gemini" \
         else {"version": "v2"}
     results, stopped = process_files(_files(a.set), get_provider(a.provider, **kw), Path(a.db))
@@ -288,7 +288,7 @@ def cmd_process(a):
 
 def cmd_review(a):
     """HR review queue: list, approve or reject proposed changes (every decision is audited)."""
-    from irm.change_detection import audit, connect, decide, pending
+    from core.sys.change_detection import audit, connect, decide, pending
     con = connect(Path(a.db))
     if a.approve or a.reject:
         ids_arg = a.approve or a.reject
@@ -313,7 +313,7 @@ def cmd_review(a):
 
 def cmd_change_eval(a):
     """Change-detection precision / recall against the manifest (temp DB, pilot DB untouched)."""
-    from irm.evaluation.final_eval import change_eval
+    from core.sys.evaluation.final_eval import change_eval
     kw = {"model": a.model or config.GEMINI_OCR_MODEL, "prompt_version": a.prompt} if a.provider == "gemini" \
         else {"version": "v2"}
     _print(change_eval(a.provider, a.set, **kw))
@@ -321,7 +321,7 @@ def cmd_change_eval(a):
 
 def cmd_guardrail_eval(a):
     """Input-guard block / false-refusal rates on the eval, adversarial and held-out sets (offline)."""
-    from irm.evaluation.final_eval import guardrail_eval
+    from core.sys.evaluation.final_eval import guardrail_eval
     df = guardrail_eval()
     print(df.groupby(["set", "expected"]).refused.agg(["sum", "count"]).to_string())
     print(df[~df.correct][["set", "id", "attack", "guard_category", "query"]].to_string())
@@ -329,14 +329,14 @@ def cmd_guardrail_eval(a):
 
 def cmd_retrieval_bench(a):
     """All embedders x retrieval modes (dense/sparse/hybrid/+rerank/routed), offline except Gemini."""
-    from irm.evaluation.final_eval import retrieval_benchmark
+    from core.sys.evaluation.final_eval import retrieval_benchmark
     df = retrieval_benchmark(tuple(a.embedders.split(",")), a.reranker)
     print(df.groupby(["embedder", "mode"])[["hit@5", "mrr@10", "recall@10", "latency_s"]].mean().round(3).to_string())
 
 
 def cmd_tune(a):
     """Week 4 tuning: chunk size (retrieval) and top-k (context the answer model receives)."""
-    from irm.evaluation.final_eval import tune_chunking, tune_top_k
+    from core.sys.evaluation.final_eval import tune_chunking, tune_top_k
     if a.what in ("chunking", "all"):
         df = tune_chunking()
         print(df.groupby(["max_words", "chunks", "mode"])[["hit@5", "mrr@10", "recall@10"]].mean().round(3).to_string())
@@ -347,7 +347,7 @@ def cmd_tune(a):
 
 def cmd_export_human_review(a):
     """Write data/evaluation/human_review_answers.csv: model answers + judge verdicts for the human check."""
-    from irm.evaluation.final_eval import export_human_review
+    from core.sys.evaluation.final_eval import export_human_review
     df = export_human_review()
     print(f"{len(df)} questions written to data/evaluation/human_review_answers.csv "
           f"({int(df.answer.notna().sum())} with a model answer); fill human_verdict / human_notes")
