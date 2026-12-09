@@ -2,11 +2,12 @@
 .venv/
 venv/
 .env
+.playwright-mcp
 # python cache
 __pycache__/
 *.pyc
 .pytest_cache/
 .ipynb_checkpoints/
 # Resume data, indexes, caches, and evaluation artifacts can contain personal data.
-data/
+data/processed/
 data/interim/uploads/

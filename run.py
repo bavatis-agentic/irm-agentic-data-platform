@@ -1,6 +1,6 @@
 """IRM command-line entry point.
 
-Week 1
+Phase 1
   python run.py check-apis                         # call Gemini + Claude once, write docs/evaluation/model_pins.json
   python run.py sample                             # 20-resume stratified sample + human-check sheet
   python run.py baseline                           # workload stats + HR timing sheet
@@ -8,17 +8,16 @@ Week 1
   python run.py extract --provider gemini --model gemini-2.5-flash --prompt v1 --set sample
   python run.py compare-tiers --prompt v1          # every GEMINI_OCR_CANDIDATES model on the sample
   python run.py before-after --model <selected>    # prompt v1 vs v2 on the sample (+ issue-log input)
-Week 2
+Phase 2
   python run.py eda | scans | build-db | index --embedder lsa|gemini|bge | eval-set | retrieval-check
   python run.py week1 | week2                      # offline steps of each week, end to end
-Weeks 3-4 (Version 2)
+Phase 3 (Version 2)
   python run.py process --provider gemini --set sample      # annual update: extract -> match -> propose changes
   python run.py review [--approve all|ids --reviewer NAME]  # HR review queue + audit trail
   python run.py ask "Who has 5+ years of Golang?"           # guardrail -> SQL / hybrid + rerank -> cited answer
   python run.py change-eval | guardrail-eval | retrieval-bench | tune     # offline evaluations
   python run.py answer-eval --version v1|v2 ; python run.py ragas <answer-eval name>   # need GEMINI_API_KEY
   python run.py week34                                      # all offline Week 3-4 steps
-  streamlit run app/streamlit_app.py                        # pilot UI
 """
 from __future__ import annotations
 
@@ -27,7 +26,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent / "src"))
+sys.path.insert(0, str(Path(__file__).parent / "sys"))
 
 from irm import config  # noqa: E402
 
