@@ -9,7 +9,10 @@ from fastapi.testclient import TestClient
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app import api
+from app.backend import api_conn as api
+from app.backend.runtime import config
+from app.backend.services import database
+from app.backend.services.data_ingestion.resume_processing import _record_matcher
 
 
 def make_database(path: Path) -> None:
@@ -38,7 +41,7 @@ def make_database(path: Path) -> None:
 
 
 def test_readiness_explains_missing_database(tmp_path, monkeypatch):
-    monkeypatch.setattr(api, "DATA_DB", tmp_path / "missing.db")
+    monkeypatch.setattr(database, "DATA_DB", tmp_path / "missing.db")
     client = TestClient(api.app)
 
     response = client.get("/api/ready")
@@ -54,7 +57,7 @@ def test_readiness_explains_missing_database(tmp_path, monkeypatch):
 def test_real_employee_search_and_review_decision_is_audited(tmp_path, monkeypatch):
     db = tmp_path / "irm.db"
     make_database(db)
-    monkeypatch.setattr(api, "DATA_DB", db)
+    monkeypatch.setattr(database, "DATA_DB", db)
     client = TestClient(api.app)
 
     assert client.get("/api/ready").json()["ready"] is True
@@ -79,7 +82,7 @@ def test_search_does_not_expose_sensitive_employee_fields(tmp_path, monkeypatch)
     with sqlite3.connect(db) as con:
         con.execute("CREATE TABLE hr_sensitive (code INTEGER, income REAL, phone TEXT)")
         con.execute("INSERT INTO hr_sensitive VALUES (101, 999999, '+1-555-0100')")
-    monkeypatch.setattr(api, "DATA_DB", db)
+    monkeypatch.setattr(database, "DATA_DB", db)
     client = TestClient(api.app)
 
     result = client.get("/api/employees").json()["employees"][0]
@@ -90,9 +93,9 @@ def test_search_does_not_expose_sensitive_employee_fields(tmp_path, monkeypatch)
 def test_resume_matching_uses_the_system_of_record_without_source_csv(tmp_path, monkeypatch):
     db = tmp_path / "irm.db"
     make_database(db)
-    monkeypatch.setattr(api, "DATA_DB", db)
-    with closing(api._connect()) as con:
-        matcher = api._record_matcher(con)
+    monkeypatch.setattr(database, "DATA_DB", db)
+    with closing(database.connect()) as con:
+        matcher = _record_matcher(con)
 
     matched = matcher.match(SimpleNamespace(employee_code=101, full_name="Avery Nguyen"))
     assert matched.code == 101
@@ -101,8 +104,8 @@ def test_resume_matching_uses_the_system_of_record_without_source_csv(tmp_path, 
 def test_staffing_question_explains_missing_search_index(tmp_path, monkeypatch):
     db = tmp_path / "irm.db"
     make_database(db)
-    monkeypatch.setattr(api, "DATA_DB", db)
-    monkeypatch.setattr(api.config, "INDEX_DIR", tmp_path / "missing-index")
+    monkeypatch.setattr(database, "DATA_DB", db)
+    monkeypatch.setattr(config, "INDEX_DIR", tmp_path / "missing-index")
     client = TestClient(api.app)
 
     response = client.post("/api/assistant/ask", json={"question": "Find Python experience"})

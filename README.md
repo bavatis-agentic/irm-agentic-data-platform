@@ -42,14 +42,14 @@ cp .env.example .env                 # Windows: copy .env.example .env
 # set GEMINI_API_KEY (OCR, answers, Gemma judge) and optionally ANTHROPIC_API_KEY (Claude judge)
 ```
 
-Keys are read only from the environment (`src/irm/config.py`); nothing is hard-coded and `.env` is git-ignored.
+Keys are read only from the environment (`sys/irm/config.py`); nothing is hard-coded and `.env` is git-ignored.
 Model IDs and optional price overrides (`PRICE_IN_*` / `PRICE_OUT_*`, USD per 1M tokens) are also set there.
 
 **OS notes.** Windows: activate with `.venv\Scripts\activate`. The first run that needs BGE embeddings or the
 cross-encoder downloads them from Hugging Face once (~130 MB + ~90 MB). The Gemini free tier allows about
 20 generate requests per model per day; the client paces requests and stops cleanly at the daily quota.
 
-**Full pipeline (offline, ~15 min on a laptop CPU):**
+**Full pipeline (offline LLM emulate only, ~15 min on a laptop CPU):**
 
 ```bash
 python run.py week2 && python run.py week1 && python run.py week34 && pytest -q
@@ -63,10 +63,10 @@ python run.py week2 && python run.py week1 && python run.py week34 && pytest -q
 |---|---|---|
 | **Source** | Synthetic tabular dataset generated with **CTGAN** (Google Colab) from the author's own dummy R&D employee data – all names and details are fictitious | 281 PDF resumes rendered from a random sample of Employee_profile (`scripts/generate_resumes.py`, ReportLab, seed 42) + 30 scan-style image-only variants (`run.py scans`) |
 | **In this repository** | `data/raw/employee_profile_dataset.csv` (999 records × 48 fields) | `data/raw/resumes/*.pdf`; `data/raw/resume_manifest.csv` = ground truth of 1,331 changed skill-year values |
-| **Link** | [Google Drive folder](https://drive.google.com/drive/folders/1VVU0Rf7A18Zmc2xipWLeLFWnN3vNL_o9?usp=sharing) | same |
+| **Link** | [data folder](data/raw/) | same |
 | **Licence** | Author's own work – permission granted for use in this upGrad capstone (not an open licence) | same |
 
-**Preprocessing** (`src/irm/database.py`, log in `data/processed/cleaning_report.json`): phone kept as text with "+",
+**Preprocessing** (`sys/irm/database.py`, log in `data/processed/cleaning_report.json`): phone kept as text with "+",
 whitespace normalisation, e-mail lower-cased, `YearOfIssue` as nullable integer (19 records without a certificate
 kept as NULL – no imputation), ordinal `TitleRank`, Code uniqueness asserted, multi-value fields exploded into child
 tables, and **sensitive (income, age, gender, family, attrition, contact) and restricted (performance) fields split
@@ -85,7 +85,15 @@ the profile, 1 Fresher among the resumes); English-only resumes; Vietnamese name
 
 ```
 IRM/
-├── src/irm/                    # production package (modular, documented)
+├── app/
+│   ├── backend/
+│   │   ├── api_conn.py         # FastAPI app entry point and frontend host
+│   │   ├── routers/            # system, employees, review, resumes, assistant endpoints
+│   │   └── services/
+│   │       ├── database.py     # database readiness and shared access
+│   │       └── data_ingestion/ # resume processing services
+│   └── frontend/               # Vite/React staffing desk
+├── sys/irm/                    # production Python package (modular, documented)
 │   ├── config.py               # paths, model pins, prices, guardrail field lists (reads .env; works without it)
 │   ├── schema.py · prompts.py  # Pydantic extraction schema (= Gemini response schema) · versioned prompts v1/v2
 │   ├── ingestion.py · ocr/     # PDF preparation · OCRProvider interface: Gemini, Claude (experiment), text-layer reference
@@ -98,14 +106,13 @@ IRM/
 │   ├── answering.py            # V1 baseline RAG (kept for comparison)
 │   ├── evaluation/             # extraction, retrieval, answer (LLM judge), Ragas, guardrail and final runners
 │   └── llm/                    # Gemini / Claude clients, API checks, response cache, cost
-├── app/streamlit_app.py        # pilot UI: HR review queue, assistant chat, evaluation dashboard
 ├── data/
 │   ├── raw/                    # source CSV, manifest, 281 resumes (+ template)
 │   ├── processed/              # cleaned CSV, EDA + cleaning logs (irm.db is rebuilt by run.py)
 │   ├── evaluation/             # sample, human-check sheets, 79 eval queries, adversarial + held-out sets
 │   ├── index/                  # prebuilt Chroma (BGE, LSA) + BM25 indexes
 │   └── interim/llm_cache/      # cached Gemini / Gemma responses → offline replay of the API runs
-├── notebooks/                  # supporting walkthroughs (Weeks 1, 2, 3-4) – not the solution itself
+├── notebooks/                  # supporting walkthroughs offline (Weeks 1, 2, 3-4) – not the solution itself
 ├── tests/                      # 39 offline unit / integration tests (LLMs and reranker faked)
 ├── docs/                       # evaluation records, figures, baseline protocol, issue log
 ├── scripts/                    # dataset generator (provenance), figures, notebook builder
@@ -138,8 +145,8 @@ python run.py ask "Who has built an online marketplace or web shop?"
 python run.py ask "What is Other Sample Candidate's monthly income?"        # refused before retrieval
 ```
 
-**3 · Pilot UI**: `streamlit run app/streamlit_app.py` – review queue with approve/reject, assistant chat with
-sources, evaluation dashboard.
+**3 · Pilot UI**: `docker compose up --build` serves the Vite frontend and FastAPI backend at
+`http://127.0.0.1:8000`. API documentation is available at `/docs`.
 
 **4 · Evaluation**: `python run.py week34` (offline: change detection, guardrails, retrieval benchmark, tuning);
 with keys: `python run.py answer-eval --version v2`, `python run.py ragas answer_eval_v2_gemini-3-6-flash`.
