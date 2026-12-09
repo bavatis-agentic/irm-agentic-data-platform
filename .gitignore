@@ -1,0 +1,12 @@
+# environments & secrets
+.venv/
+venv/
+.env
+# python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+# Resume data, indexes, caches, and evaluation artifacts can contain personal data.
+data/
+data/interim/uploads/
