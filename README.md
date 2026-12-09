@@ -28,8 +28,8 @@ integration follows only after the pilot assessment (see *Results*).
 Requires Python 3.10+ (tested on 3.12 and 3.13), ~1.5 GB disk for dependencies and models.
 
 ```bash
-git clone https://github.com/bavatino-ai/IRM.git
-cd IRM
+git clone https://github.com/bavatis-agentic/irm-agentic-data-platform.git
+cd irm-agentic-data-platform
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -84,7 +84,7 @@ the profile, 1 Fresher among the resumes); English-only resumes; Vietnamese name
 ## Repository structure
 
 ```
-IRM/
+irm-agentic-data-platform/
 ├── app/
 │   ├── backend/
 │   │   ├── api_conn.py         # FastAPI app entry point and frontend host
