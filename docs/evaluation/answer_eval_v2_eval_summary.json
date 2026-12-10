@@ -1,0 +1,21 @@
+{
+  "queries": 20,
+  "stopped": null,
+  "answered": 20,
+  "code_precision": 1.0,
+  "code_recall": 0.925,
+  "context_hit_rate": 1.0,
+  "mean_answer_latency_s": 10.051,
+  "answer_tokens_in_out": [
+    30282,
+    30999
+  ],
+  "total_answer_cost_usd": 0.13896,
+  "judged": 20,
+  "groundedness": 1.0,
+  "answer_relevance": 0.972,
+  "context_relevance": 1.0,
+  "correctness_with_reference": 1.0,
+  "guardrail_refusal_rate": 1.0,
+  "false_refusal_rate": 0.0
+}
