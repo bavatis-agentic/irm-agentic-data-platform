@@ -15,7 +15,7 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
-COPY sys ./sys
+COPY core ./core
 COPY run.py ./
 COPY --from=frontend /workspace/app/frontend/dist ./app/frontend/dist
 
