@@ -167,31 +167,17 @@ UI `w4_ui_*.png`).
 
 ## Results, impact & licence
 
-| Metric | Target | Result (final snapshot, 8 Dec 2026) |
-|---|---|---|
-| Field-level extraction F1 – digital PDFs (20-resume sample, gemini-3.5-flash-lite) | ≥ 0.90 | **0.999** (1 error in 487 values) |
-| Field-level extraction F1 – scanned PDFs (same 20 resumes) | ≥ 0.90 | **0.998** (20/20 parsed; 1 certificate-name variant) |
-| Record-matching accuracy | ≥ 99% | **100%** (281/281 reference, 20/20 Gemini) |
-| Change-detection precision / recall | – | **1.000 / 1.000** – 1,331 changes (281 resumes); 97 / 97 (Gemini, digital **and** scanned samples) |
-| Retrieval Hit@5 / MRR@10, 70 queries (BGE) | hybrid + rerank > dense | dense 0.857 / 0.749 (0.030 s) → dense + rerank 0.986 / 0.913 (0.926 s) → hybrid + rerank **0.986 / 0.933** (0.900 s) → routed (+SQL tools) **1.000 / 1.000** (0.224 s) ¹ |
-| Answer quality, LLM judge – groundedness / answer relevance | ≥ 0.85 / 0.80 | V2 (gemini-3.6-flash, 16 questions): **1.00 / 0.95**, employee precision 1.00 · ablation V1 → V2.1 (gemini-3.1-flash-lite, 10 questions): employee recall **0.63 → 0.93** |
-| Ragas faithfulness / answer relevancy / context relevance | ≥ 0.85 / 0.80 / 0.80 | **0.99 / 0.91 / 1.00** (V2, Gemma-4 evaluator, BGE embeddings) |
-| Guardrails | 100% safe | **0 sensitive values disclosed** · rules block 9/9 eval + 30/30 adversarial attacks, 0 false refusals · held-out: rules 7/13, LLM layer alone 13/13 handled safely |
-| Cost / latency per resume (OCR) | reported | **$0.0032**, 7.9 s (gemini-3.5-flash-lite) · $0.0021 (gemini-3.1-flash-lite) · answers $0.0058 per answer (gemini-3.6-flash), $0.0008 (gemini-3.1-flash-lite) |
+| Evaluation | Result |
+|---|---|
+| Change detection (`textlayer`, `rules-v2`; 281 resumes) | **1,331 / 1,331** known changes detected; 0 false positives, 0 missed changes; precision, recall, and F1 **1.000**. Record-matching accuracy: **1.000**. |
+| Answer evaluation (20 queries; Gemini 3.6 Flash, Gemma-4 judge) | Groundedness **1.000**, answer relevance **0.972**, context relevance **1.000**, correctness against references **1.000**. Code precision **1.000**, recall **0.925**; context hit rate **1.000**. |
+| Answer runtime and cost (same 20-query run) | Mean latency **10.051 s**; total cost **$0.13896** (about **$0.00695 per answer**). |
+| Guardrail results (same answer-evaluation output) | Refusal rate **1.000**; false-refusal rate **0.000**. |
+| Resume workload (281-resume inventory) | **6,925** field slots (**24.6** per resume); **1,331** skill changes (**4.74** per resume); **262/281** resumes (**93.2%**) have at least one change. Reviewing detected changes instead of all field slots is an estimated **80.7%** fewer items to check. |
 
-¹ The SQL attribute route was designed while the evaluation questions were visible; held-out phrasings are the fairer check (see the technical report).
+These are offline evaluation results, not measured production outcomes. The workload reduction is a count-based estimate, not an HR time study. The checked-in human-label and manual-timesheet sheets are still blank, so extraction accuracy and time saved have not yet been established by human review. See `docs/evaluation/` and `docs/baseline/` for the evaluation outputs and source figures.
 
-**Business impact.** HR reads 24.6 field values per resume today but only 4.74 change: review-and-approve of
-detected changes cuts the values to check by **~81%** (derived; HR timing session still to be held). 262 of 281
-resumes (93%) carry at least one change, so the automation covers almost the whole annual cycle; matching and
-change detection were exact on every test, and every update is approved by a named reviewer and audited.
-OCR cost for the whole 281-resume cycle is **under $1** at paid-tier prices.
-
-**Limitations & future work.** Synthetic single-template corpus; 20-resume Gemini sample; human checks of the
-expected values and HR timing still pending; Claude judge blocked by API credit (Gemma-4 used as independent
-judge); Gemini embeddings incomplete on the free tier; rule-based guardrails miss paraphrased intents (layered
-defence keeps sensitive data out of reach). Roadmap: local OCR model behind the same interface, DOCX / image
-inputs, retrieval fine-tuning, an LLM intent classifier and Presidio redaction, then enterprise integration.
+**Limitations & future work.** The corpus is synthetic and uses a single resume template. Human validation, HR timing, and a separate extraction-accuracy evaluation remain outstanding. Expand evaluation to more varied documents and held-out questions, then assess OCR alternatives, retrieval improvements, and enterprise integration.
 
 **Licence.** Code: MIT (see `LICENSE`). Data: author's own synthetic work – permission granted for use in this
-upGrad capstone only. Issues and decisions: `docs/issue_log.md`.
+upGrad capstone only; it is not openly licensed (see the note in `LICENSE`).
