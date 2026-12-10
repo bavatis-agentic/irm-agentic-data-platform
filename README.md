@@ -87,37 +87,39 @@ the profile, 1 Fresher among the resumes); English-only resumes; Vietnamese name
 irm-agentic-data-platform/
 ├── app/
 │   ├── backend/
-│   │   ├── api_conn.py         # FastAPI app entry point and frontend host
-│   │   ├── routers/            # system, employees, review, resumes, assistant endpoints
-│   │   └── services/
-│   │       ├── database.py     # database readiness and shared access
-│   │       └── data_ingestion/ # resume processing services
-│   └── frontend/               # Vite/React staffing desk
-├── core/sys/                   # production Python package (modular, documented)
-│   ├── config.py               # paths, model pins, prices, guardrail field lists (reads .env; works without it)
-│   ├── schema.py · prompts.py  # Pydantic extraction schema (= Gemini response schema) · versioned prompts v1/v2
-│   ├── ingestion.py · ocr/     # PDF preparation · OCRProvider interface: Gemini, Claude (experiment), text-layer reference
-│   ├── validation.py · matching.py      # grounding + business rules · record matching (Code → name → fuzzy)
-│   ├── change_detection.py · pipeline.py # field-level changes, HR propose/approve/reject + audit · end-to-end update
-│   ├── database.py · chunking.py · eda.py · scans.py · baseline.py
-│   ├── retrieval/              # embedders (BGE / Gemini / LSA), Chroma + BM25 + RRF, cross-encoder reranker
-│   ├── sql_tool.py · guardrails.py      # structured questions → SQLite · input / output guardrails, PII redaction
-│   ├── rag/                    # LlamaIndex orchestration: Gemini/Gemma LLM adapter, V2 assistant
-│   ├── answering.py            # V1 baseline RAG (kept for comparison)
-│   ├── evaluation/             # extraction, retrieval, answer (LLM judge), Ragas, guardrail and final runners
-│   └── llm/                    # Gemini / Claude clients, API checks, response cache, cost
+│   │   ├── routers/            # FastAPI endpoints
+│   │   ├── services/           # database access and resume ingestion
+│   │   ├── api_conn.py         # FastAPI application
+│   │   ├── runtime.py          # application runtime
+│   │   └── schemas.py          # API schemas
+│   └── frontend/               # React/Vite staffing desk
+│       ├── src/                # frontend application and styles
+│       └── package.json        # frontend dependencies and scripts
+├── core/sys/                   # resume processing, retrieval, and assistant logic
+│   ├── evaluation/             # extraction, retrieval, answer, and final evaluation
+│   ├── llm/                    # Gemini/Claude clients and response cache
+│   ├── ocr/                    # OCR providers and text-layer extraction
+│   ├── rag/                    # assistant orchestration and LLM adapter
+│   ├── retrieval/              # embeddings, indexing, and reranking
+│   └── *.py                    # ingestion, validation, matching, pipeline, and supporting modules
 ├── data/
-│   ├── raw/                    # source CSV, manifest, 281 resumes (+ template)
-│   ├── processed/              # cleaned CSV, EDA + cleaning logs (irm.db is rebuilt by run.py)
-│   ├── evaluation/             # sample, human-check sheets, 79 eval queries, adversarial + held-out sets
-│   ├── index/                  # prebuilt Chroma (BGE, LSA) + BM25 indexes
-│   └── interim/llm_cache/      # cached Gemini / Gemma responses → offline replay of the API runs
-├── notebooks/                  # supporting walkthroughs offline (Weeks 1, 2, 3-4) – not the solution itself
-├── tests/                      # 39 offline unit / integration tests (LLMs and reranker faked)
-├── docs/                       # evaluation records, figures, baseline protocol, issue log
-├── scripts/                    # dataset generator (provenance), figures, notebook builder
-├── run.py                      # single CLI entry point (`python run.py -h`)
-└── requirements.txt · .env.example · LICENSE
+│   ├── raw/                    # source employee data, resume manifest, and PDFs
+│   ├── processed/              # cleaned data, reports, and SQLite database
+│   ├── interim/                # intermediate extraction and cache files
+│   ├── index/                  # retrieval indexes
+│   └── evaluation/             # evaluation queries and human-labeled data
+├── docs/
+│   ├── baseline/               # workload and manual baseline records
+│   ├── evaluation/             # evaluation outputs and summaries
+│   └── figures/                # generated report figures
+├── scripts/                    # resume generation, notebook, and report-figure utilities
+├── tests/                      # API, data-path, extraction, matching, and offline tests
+├── run.py                      # CLI entry point (`python run.py -h`)
+├── requirements.txt            # Python dependencies
+├── .env.example                # example environment configuration
+├── docker-compose.yml          # local multi-service setup
+├── Dockerfile                  # container build
+└── LICENSE
 ```
 
 ---

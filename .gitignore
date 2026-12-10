@@ -11,3 +11,4 @@ __pycache__/
 # Resume data, indexes, caches, and evaluation artifacts can contain personal data.
 data/*
 !data/raw/
+!data/processed/
