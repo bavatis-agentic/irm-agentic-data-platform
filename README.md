@@ -30,7 +30,7 @@ Requires Python 3.10+ (tested on 3.12 and 3.13), ~1.5 GB disk for dependencies a
 ```bash
 git clone https://github.com/bavatis-agentic/irm-agentic-data-platform.git
 cd irm-agentic-data-platform
-python -m venv .venv
+python -m venv .venv                 # Alternative: py -m venv .venv 
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
