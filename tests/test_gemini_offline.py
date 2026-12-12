@@ -3,7 +3,7 @@ import json
 from types import SimpleNamespace
 
 from core.sys import config
-from core.sys.ingestion import load, text_layer
+from core.sys.ingestion.loader import load, text_layer
 from core.sys.llm.cache import JsonCache
 from core.sys.ocr.gemini import GeminiOCR
 from core.sys.ocr.textlayer import parse_text

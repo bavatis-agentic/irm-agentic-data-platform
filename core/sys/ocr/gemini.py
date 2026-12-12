@@ -13,10 +13,10 @@ import time
 from pydantic import ValidationError
 
 from .. import config
-from ..ingestion import ResumeDocument
+from ..ingestion.loader import ResumeDocument
 from ..llm.cache import JsonCache, cost
 from ..llm.gemini_client import Pacer, QuotaExhausted, classify
-from ..prompts import DEFAULT_VERSION, PROMPTS
+from ..prompts.prompt_templates import DEFAULT_VERSION, PROMPTS
 from ..schema import ResumeExtraction
 from .base import OCRProvider, OCRResult
 

@@ -28,7 +28,7 @@ from pydantic import PrivateAttr
 from .. import config
 from ..answering import Answer
 from ..guardrails import check_input, check_output, redact
-from ..retrieval.rerank import CrossEncoderReranker
+from ..retrieval.retriever import CrossEncoderReranker
 from ..sql_tool import SQLTool
 from .llm import GeminiLLM
 
@@ -173,8 +173,8 @@ def build(embedder: str = "bge", cfg: AssistantConfig | None = None, db_path=con
     `db_path` is the system of record the SQL tool reads. It reports APPROVED values only, so run the
     annual update (`run.py process`, then `run.py review --approve-all`) before asking numeric questions.
     """
-    from ..retrieval.embeddings import get_embedder
-    from ..retrieval.index import BM25Index, HybridRetriever, open_chroma
+    from ..embeddings.embedder import get_embedder
+    from ..vectordb.vector_store import BM25Index, HybridRetriever, open_chroma
     cfg = cfg or AssistantConfig()
     bm25 = BM25Index.load()
     hybrid = HybridRetriever(open_chroma(embedder), get_embedder(embedder), bm25)

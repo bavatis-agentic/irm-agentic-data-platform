@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pymupdf
 
-from . import config
+from .. import config
 
 SUPPORTED = {".pdf"}          # short-term scope: PDF only (DOCX / images = long-term roadmap)
 _FILE_RE = re.compile(r"^(?P<code>\d{5})-(?P<name>.+?)(?:-scan)?\.pdf$", re.I)

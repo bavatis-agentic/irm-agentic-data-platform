@@ -8,7 +8,7 @@ import pytest
 
 from core.sys import config
 from core.sys.evaluation import answer_eval
-from core.sys.ingestion import load, text_layer
+from core.sys.ingestion.loader import load, text_layer
 from core.sys.llm.cache import JsonCache
 from core.sys.llm.claude_client import ProviderUnavailable, is_fatal
 from core.sys.ocr.claude import ClaudeOCR

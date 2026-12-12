@@ -14,10 +14,10 @@ import time
 from pydantic import ValidationError
 
 from .. import config
-from ..ingestion import ResumeDocument
+from ..ingestion.loader import ResumeDocument
 from ..llm.cache import JsonCache, cost
 from ..llm.claude_client import FALLBACK_BETA, ProviderUnavailable, is_fatal, make_client, text_of
-from ..prompts import DEFAULT_VERSION, PROMPTS
+from ..prompts.prompt_templates import DEFAULT_VERSION, PROMPTS
 from ..schema import ResumeExtraction
 from .base import OCRProvider, OCRResult
 

@@ -4,10 +4,10 @@ import sqlite3
 import pymupdf
 
 from core.sys import config, database, scans
-from core.sys.chunking import build_corpus
+from core.sys.chunking.chunker import build_corpus
 from core.sys.evaluation import eval_set
 from core.sys.ground_truth import load_manifest, load_profile
-from core.sys.retrieval.index import rrf, tokenize
+from core.sys.vectordb.vector_store import rrf, tokenize
 
 
 def test_sqlite_separates_sensitive_fields(tmp_path):

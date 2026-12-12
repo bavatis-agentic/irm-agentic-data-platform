@@ -5,7 +5,7 @@ from pydantic import ValidationError
 from core.sys import config
 from core.sys.evaluation.extraction_eval import compare, summarise
 from core.sys.ground_truth import expected_for, flatten, load_manifest, load_profile
-from core.sys.ingestion import load, text_layer
+from core.sys.ingestion.loader import load, text_layer
 from core.sys.ocr.textlayer import parse_text
 from core.sys.schema import ResumeExtraction, SkillYears
 from core.sys.validation import validate

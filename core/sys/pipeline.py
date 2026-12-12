@@ -19,7 +19,7 @@ import pandas as pd
 from . import config
 from .change_detection import ChangeSet, connect, detect, propose
 from .ground_truth import changed_skills, load_manifest, load_profile
-from .ingestion import load, text_layer
+from .ingestion.loader import load, text_layer
 from .llm.gemini_client import QuotaExhausted
 from .matching import RecordMatcher
 from .ocr.base import OCRProvider

@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 import time
 
-from ..ingestion import ResumeDocument, text_layer
+from ..ingestion.loader import ResumeDocument, text_layer
 from ..schema import (Certificate, Education, LanguageCert, ProjectEntry, ResumeExtraction,
                       SkillYears)
 from .base import OCRProvider, OCRResult

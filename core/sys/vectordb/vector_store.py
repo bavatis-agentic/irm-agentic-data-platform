@@ -11,8 +11,8 @@ import re
 import chromadb
 
 from .. import config
-from ..chunking import Chunk
-from .embeddings import Embedder
+from ..chunking.chunker import Chunk
+from ..embeddings.embedder import Embedder
 
 TOKEN = re.compile(r"[a-z0-9#+]+(?:\.[a-z0-9]+)*")
 
@@ -21,6 +21,11 @@ class _LegacyPackageUnpickler(pickle.Unpickler):
     def find_class(self, module: str, name: str):
         if module == "irm" or module.startswith("irm."):
             module = f"core.sys{module[3:]}"
+        module = {
+            "core.sys.chunking": "core.sys.chunking.chunker",
+            "core.sys.retrieval.embeddings": "core.sys.embeddings.embedder",
+            "core.sys.retrieval.index": "core.sys.vectordb.vector_store",
+        }.get(module, module)
         return super().find_class(module, name)
 
 

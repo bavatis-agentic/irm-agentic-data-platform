@@ -10,7 +10,7 @@ import pandas as pd
 from . import config
 from .evaluation.extraction_eval import compare, scan_only_errors, summarise
 from .ground_truth import expected_for, flatten, load_manifest, load_profile
-from .ingestion import load, text_layer
+from .ingestion.loader import load, text_layer
 from .matching import RecordMatcher
 from .llm.gemini_client import QuotaExhausted
 from .ocr.base import OCRProvider

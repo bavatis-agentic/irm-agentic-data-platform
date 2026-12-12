@@ -96,12 +96,17 @@ irm-agentic-data-platform/
 │       ├── src/                # frontend application and styles
 │       └── package.json        # frontend dependencies and scripts
 ├── core/sys/                   # resume processing, retrieval, and assistant logic
-│   ├── evaluation/             # extraction, retrieval, answer, and final evaluation
+│   ├── ingestion/              # PDF loading and text-layer preparation
+│   ├── chunking/               # section-aware document chunking
+│   ├── embeddings/             # LSA, Gemini, and BGE embedders
+│   ├── vectordb/               # ChromaDB and BM25 vector/keyword indexes
+│   ├── retrieval/              # cross-encoder reranking and retrieval helpers
+│   ├── prompts/                # versioned extraction prompt templates
 │   ├── llm/                    # Gemini/Claude clients and response cache
 │   ├── ocr/                    # OCR providers and text-layer extraction
 │   ├── rag/                    # assistant orchestration and LLM adapter
-│   ├── retrieval/              # embeddings, indexing, and reranking
-│   └── *.py                    # ingestion, validation, matching, pipeline, and supporting modules
+│   ├── evaluation/             # extraction, retrieval, answer, and final evaluation
+│   └── *.py                    # configuration, validation, matching, pipeline, and supporting modules
 ├── data/
 │   ├── raw/                    # source employee data, resume manifest, and PDFs
 │   ├── processed/              # cleaned data, reports, and SQLite database

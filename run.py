@@ -156,9 +156,9 @@ def cmd_build_db(a):
 
 
 def cmd_index(a):
-    from core.sys.chunking import build_corpus, corpus_frame
-    from core.sys.retrieval.embeddings import get_embedder
-    from core.sys.retrieval.index import BM25Index, build_chroma
+    from core.sys.chunking.chunker import build_corpus, corpus_frame
+    from core.sys.embeddings.embedder import get_embedder
+    from core.sys.vectordb.vector_store import BM25Index, build_chroma
     chunks = build_corpus()
     corpus_frame(chunks).to_csv(config.PROCESSED / "chunks_inventory.csv", index=False)
     emb = get_embedder(a.embedder).fit([c.text for c in chunks])
@@ -176,8 +176,8 @@ def cmd_eval_set(a):
 
 def cmd_retrieval_check(a):
     from core.sys.evaluation import eval_set, retrieval_eval
-    from core.sys.retrieval.embeddings import get_embedder
-    from core.sys.retrieval.index import BM25Index, HybridRetriever, open_chroma
+    from core.sys.embeddings.embedder import get_embedder
+    from core.sys.vectordb.vector_store import BM25Index, HybridRetriever, open_chroma
     emb = get_embedder(a.embedder)
     r = HybridRetriever(open_chroma(a.embedder), emb, BM25Index.load())
     df = retrieval_eval.evaluate(r, eval_set.load(), eval_set.RETRIEVAL)
@@ -201,8 +201,8 @@ def _answer_fn(a, db_path=None):
     if a.version == "v1":
         from core.sys.answering import answer
         from core.sys.llm.cache import JsonCache
-        from core.sys.retrieval.embeddings import get_embedder
-        from core.sys.retrieval.index import BM25Index, HybridRetriever, open_chroma
+        from core.sys.embeddings.embedder import get_embedder
+        from core.sys.vectordb.vector_store import BM25Index, HybridRetriever, open_chroma
         r = HybridRetriever(open_chroma(a.embedder), get_embedder(a.embedder), BM25Index.load())
         cache = JsonCache()
         return lambda q: answer(r, q, "gemini", a.answer_model or config.GEMINI_ANSWER_MODEL, a.k or 8, cache)

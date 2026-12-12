@@ -27,7 +27,7 @@ class BGEEmbedding(BaseEmbedding):
 
     def __init__(self, **kw):
         super().__init__(model_name=config.BGE_EMBED_MODEL, **kw)
-        from ..retrieval.embeddings import BGEEmbedder
+        from ..embeddings.embedder import BGEEmbedder
         self._emb = BGEEmbedder()
 
     def _get_query_embedding(self, query: str) -> list[float]:

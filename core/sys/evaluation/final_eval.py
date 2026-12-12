@@ -28,16 +28,16 @@ def _save(df: pd.DataFrame, summary: dict, name: str) -> None:
 
 
 def _retriever(embedder: str, reranker: str = "ms-marco", collection=None, bm25=None):
-    from ..retrieval.embeddings import get_embedder
-    from ..retrieval.index import BM25Index, HybridRetriever, open_chroma
-    from ..retrieval.rerank import CrossEncoderReranker
+    from ..embeddings.embedder import get_embedder
+    from ..vectordb.vector_store import BM25Index, HybridRetriever, open_chroma
+    from ..retrieval.retriever import CrossEncoderReranker
     return HybridRetriever(collection or open_chroma(embedder), get_embedder(embedder), bm25 or BM25Index.load(),
                            reranker=CrossEncoderReranker(reranker))
 
 
 def _sql_tool(bm25=None):
     from ..pipeline import simulated_update_db
-    from ..retrieval.index import BM25Index
+    from ..vectordb.vector_store import BM25Index
     from ..sql_tool import SQLTool
     bm25 = bm25 or BM25Index.load()
     return SQLTool(simulated_update_db(), allowed_codes={int(m["code"]) for m in bm25.meta.values()})
@@ -64,7 +64,7 @@ def retrieval_benchmark(embedders=("lsa", "bge", "gemini"), reranker: str = "ms-
 
 def _resume_level(chunks):
     """Alternative granularity: one chunk per employee (all sections concatenated)."""
-    from ..chunking import Chunk
+    from ..chunking.chunker import Chunk
     by: dict[int, list] = {}
     for c in chunks:
         by.setdefault(c.metadata["code"], []).append(c)
@@ -80,8 +80,8 @@ def tune_chunking(sizes=(40, 60, 80, 220, "resume"), embedder: str = "bge") -> p
     """
     import tempfile
     from .. import chunking
-    from ..retrieval.embeddings import get_embedder
-    from ..retrieval.index import BM25Index, build_chroma
+    from ..embeddings.embedder import get_embedder
+    from ..vectordb.vector_store import BM25Index, build_chroma
     qs, rows = eval_set.load(), []
     for size in sizes:
         orig = chunking.chunk_resume

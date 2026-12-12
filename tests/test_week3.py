@@ -11,7 +11,7 @@ from core.sys import config
 from core.sys.change_detection import connect, current_record, decide, detect, pending, propose
 from core.sys.ground_truth import changed_skills, load_manifest
 from core.sys.guardrails import check_input, check_output, redact
-from core.sys.ingestion import text_layer
+from core.sys.ingestion.loader import text_layer
 from core.sys.ocr.textlayer import parse_text
 from core.sys.pipeline import temp_db
 from core.sys.schema import SkillYears
@@ -121,8 +121,8 @@ def test_output_guard_redacts_and_flags():
 def test_v2_assistant_with_fake_llm_and_reranker(db):
     from llama_index.core.llms import MockLLM
     from core.sys.rag.assistant import AssistantConfig, IRMAssistant
-    from core.sys.retrieval.embeddings import get_embedder
-    from core.sys.retrieval.index import BM25Index, HybridRetriever, open_chroma
+    from core.sys.embeddings.embedder import get_embedder
+    from core.sys.vectordb.vector_store import BM25Index, HybridRetriever, open_chroma
 
     class FakeReranker:            # keeps the fused order; avoids a model download in CI
         def scores(self, q, texts):

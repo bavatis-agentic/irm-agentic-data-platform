@@ -14,10 +14,10 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-from . import config
-from .ground_truth import load_manifest, load_profile
-from .ingestion import text_layer
-from .ocr.textlayer import _flat
+from .. import config
+from ..ground_truth import load_manifest, load_profile
+from ..ingestion.loader import text_layer
+from ..ocr.textlayer import _flat
 
 
 @dataclass
